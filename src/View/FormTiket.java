@@ -12,6 +12,7 @@ import javax.swing.JOptionPane;
 public class FormTiket extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FormTiket.class.getName());
+    private boolean diskonDipakai = false;
 
     /**
      * Creates new form FormTiket
@@ -229,6 +230,9 @@ public class FormTiket extends javax.swing.JFrame {
         txtBayar.setText("0");
         lblTotal.setText("Rp. 0");
         lblKembalian.setText("Rp. 0");
+diskonDipakai = false;
+btnPromo.setEnabled(true);
+btnPromo.setText("Promo");
         txtNama.requestFocus();
         }
     }//GEN-LAST:event_btnResetActionPerformed
@@ -268,6 +272,9 @@ public class FormTiket extends javax.swing.JFrame {
 
         int total = hargaSatuan * jumlah;
         DecimalFormat df = new DecimalFormat("#,###");
+        if (diskonDipakai) {
+    total = (int) (total * 0.90);
+}
         lblTotal.setText("Rp. " + df.format(total));
         
         if (bayar < total) {
@@ -292,15 +299,21 @@ public class FormTiket extends javax.swing.JFrame {
 
     private void btnPromoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPromoActionPerformed
         // TODO add your handling code here:
-        String teksTotal = lblTotal.getText().replaceAll("[^0-9]", "");
-        
-        if (teksTotal.isEmpty()) {
+    if (diskonDipakai) {
+        JOptionPane.showMessageDialog(this, "Kode promo sudah pernah dipakai!");
+        return;
+    }
+
+    String teksTotal = lblTotal.getText().replaceAll("[^0-9]", "");
+
+    if (teksTotal.isEmpty() || teksTotal.equals("0")) {
         JOptionPane.showMessageDialog(this, "Hitung total dulu sebelum pakai promo!");
         return;
     }
-        String kode = JOptionPane.showInputDialog(this, "Masukkan Kode Promo:");
-        
-        if (kode != null && kode.equalsIgnoreCase("HEMAT10")) {
+
+    String kode = JOptionPane.showInputDialog(this, "Masukkan Kode Promo:");
+
+    if (kode != null && kode.equalsIgnoreCase("HEMAT10")) {
         double total = Double.parseDouble(teksTotal);
         double diskon = total * 0.10;
         double totalAkhir = total - diskon;
@@ -308,20 +321,23 @@ public class FormTiket extends javax.swing.JFrame {
         DecimalFormat df = new DecimalFormat("#,###");
         btnPromo.setText("Diskon 10%: Rp. " + df.format(diskon));
         lblTotal.setText("Rp. " + df.format(totalAkhir));
-        
+
         try {
-        double bayar = Double.parseDouble(txtBayar.getText());
-        double kembalian = bayar - totalAkhir;
-        lblKembalian.setText("Rp. " + df.format(kembalian));
+            double bayar = Double.parseDouble(txtBayar.getText());
+            double kembalian = bayar - totalAkhir;
+            lblKembalian.setText("Rp. " + df.format(kembalian));
         } catch (NumberFormatException e) {
-        JOptionPane.showMessageDialog(this, "Isi uang bayar dengan angka!");
-}
+            JOptionPane.showMessageDialog(this, "Isi uang bayar dengan angka!");
+        }
+
+        // Kunci promo: di luar try-catch, jalan setiap kali kode valid
+        diskonDipakai = true;
+        btnPromo.setEnabled(false);
 
         JOptionPane.showMessageDialog(this, "Kode promo berhasil dipakai!");
     } else if (kode != null) {
         JOptionPane.showMessageDialog(this, "Kode promo tidak valid!");
-    }
-    
+    }    
     }//GEN-LAST:event_btnPromoActionPerformed
 
     /**
